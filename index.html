@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06111d" />
+    <meta name="description" content="Кибергигиена 2.0 — интерактивная лаборатория распознавания фишинга." />
+    <title>Кибергигиена 2.0</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    
+    <!-- Обновленные стили для заголовка -->
+    <style>
+      /* Уменьшаем общий размер, чтобы все помещалось, и выравниваем по базовой линии */
+      #hero-title {
+        font-size: clamp(2.5rem, 8vw, 6.5rem); /* Чуть уменьшили максимальный и минимальный размер */
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: baseline; /* Выравнивание по нижней линии текста */
+        gap: 0.15em; /* Отступ между словами */
+        flex-wrap: wrap; /* Чтобы на очень маленьких экранах текст переносился */
+      }
+
+      #hero-title .title-main {
+        color: #ffffff;
+        /* Эффект свечения: белое свечение + легкое голубое */
+        text-shadow: 
+          0 0 10px rgba(255, 255, 255, 0.8),
+          0 0 30px rgba(100, 200, 255, 0.6),
+          0 0 60px rgba(0, 100, 255, 0.4);
+      }
+
+      #hero-title .title-version {
+        /* Красим "2.0" в синие оттенки с градиентом */
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        /* Добавляем свечение для "2.0" */
+        filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.5));
+        
+        /* Новые параметры для "2.0" */
+        font-size: 0.4em; /* Уменьшаем до 40% от размера основного текста */
+        font-weight: 800; /* Делаем максимально жирным */
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#catalog">К каталогу сценариев</a>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Кибергигиена 2.0, в начало">
+        <span class="brand-mark" aria-hidden="true">&gt;_</span>
+        <span>кибергигиена</span><b>2.0</b>
+      </a>
+      <a class="header-link" href="#catalog">8 сценариев <span aria-hidden="true">↓</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <canvas class="matrix-canvas" aria-hidden="true"></canvas>
+        <div class="crt-overlay" aria-hidden="true"></div>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="terminal-line"><span aria-hidden="true">●</span> интерактивная лаборатория</p>
+          
+          <!-- Структура заголовка -->
+          <h1 id="hero-title" aria-label="Кибергигиена 2.0">
+            <span class="title-main">Кибергигиена</span>
+            <span class="title-version">2.0</span>
+          </h1>
+          
+          <p class="hero-copy">Короткие сценарии помогут распознавать поддельные письма, сообщения, звонки и сайты. Разберите признаки обмана в безопасной среде — и научитесь останавливаться до клика.</p>
+          <a class="hero-action" href="#catalog">Начать тренировку <span aria-hidden="true">↘</span></a>
+        </div>
+        <button class="motion-toggle" type="button" aria-pressed="false">
+          <span class="motion-icon" aria-hidden="true">Ⅱ</span>
+          <span class="motion-label">Пауза анимации</span>
+        </button>
+        <div class="scroll-cue" aria-hidden="true"><span></span> листайте вниз</div>
+      </section>
+
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <p class="eyebrow">01 / каталог угроз</p>
+          <h2 id="catalog-title">Найдите слабое звено<br />до того, как найдут вас.</h2>
+          <p>Восемь типичных техник обмана. Каждый модуль станет безопасной симуляцией для практики.</p>
+        </div>
+        <div class="scenario-grid" aria-label="Виды фишинга"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="about">
+      <div class="footer-mark">КГ<span>/</span>2.0</div>
+      <div class="footer-note">
+        <p class="eyebrow">о проекте</p>
+        <p>Здесь появится информация об авторе и проекте.</p>
+      </div>
+      <p class="footer-status"><span aria-hidden="true"></span> система готова к обучению</p>
+    </footer>
+
+    <template id="scenario-card-template">
+      <article class="scenario-card">
+        <div class="card-topline">
+          <span class="card-index"></span>
+          <span class="card-state">симуляция скоро</span>
+        </div>
+        <div class="card-main">
+          <span class="card-glyph" aria-hidden="true"></span>
+          <div class="card-copy"><h3></h3><p></p></div>
+          <div class="card-visual" aria-hidden="true"></div>
+        </div>
+        <div class="card-bottom"><span>открыть модуль</span><span aria-hidden="true">↗</span></div>
+      </article>
+    </template>
+    <script src="./app.js"></script>
+  </body>
+</html>
