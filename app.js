@@ -1,90 +1,55 @@
-const scenarios = [
-  { id: 'email-phishing', name: 'Фишинг в почте', description: 'Письма от имени банка, сервиса или коллеги с опасной ссылкой либо вложением.', glyph: '✉', color: '#69c8ff', visual: 'mail' },
-  { id: 'smishing', name: 'Смишинг', description: 'Срочные SMS и сообщения в мессенджерах: «посылка», «штраф» или «подтвердите вход».', glyph: '▣', color: '#9fa7ff', visual: 'sms' },
-  { id: 'vishing', name: 'Вишинг', description: 'Звонки «из службы безопасности», где торопят назвать код или установить приложение.', glyph: '◖◗', color: '#55e4d3', visual: 'call' },
-  { id: 'spear-phishing', name: 'Целевой фишинг', description: 'Персональная атака: злоумышленник изучает человека, команду или организацию.', glyph: '⌁', color: '#ffb15b', visual: 'target' },
-  { id: 'whaling', name: 'Уэйлинг', description: 'Обман руководителей и тех, кто принимает важные финансовые решения.', glyph: '◒', color: '#ff7896', visual: 'whale' },
-  { id: 'social-media-phishing', name: 'Фишинг в соцсетях', description: 'Фальшивые аккаунты, розыгрыши и личные сообщения с просьбой перейти по ссылке.', glyph: '@', color: '#c385ff', visual: 'social' },
-  { id: 'quishing', name: 'Квишинг', description: 'QR-коды на афишах, чеках и в письмах, ведущие на поддельные страницы.', glyph: '▦', color: '#62dc8a', visual: 'qr' },
-  { id: 'pharming', name: 'Фарминг', description: 'Незаметная подмена адреса или сайта, даже если вы ввели привычный домен.', glyph: '⌘', color: '#6ee2e8', visual: 'dns' },
-];
-
-const grid = document.querySelector('.scenario-grid');
-const cardTemplate = document.querySelector('#scenario-card-template');
-
-scenarios.forEach((scenario, index) => {
-  const card = cardTemplate.content.cloneNode(true);
-  const article = card.querySelector('.scenario-card');
-  article.dataset.simulationId = scenario.id;
-  article.style.setProperty('--accent', scenario.color);
-  card.querySelector('.card-index').textContent = String(index + 1).padStart(2, '0');
-  card.querySelector('.card-glyph').textContent = scenario.glyph;
-  card.querySelector('h3').textContent = scenario.name;
-  card.querySelector('.card-main p').textContent = scenario.description;
-  card.querySelector('.card-visual').dataset.kind = scenario.visual;
-  grid.append(card);
-});
-
-const canvas = document.querySelector('.matrix-canvas');
-const context = canvas.getContext('2d', { alpha: false });
-const toggle = document.querySelector('.motion-toggle');
-const motionLabel = document.querySelector('.motion-label');
-const motionIcon = document.querySelector('.motion-icon');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-let animationFrame;
-let isPaused = reduceMotion.matches;
-let columns = [];
-let frame = 0;
-
-function fitCanvas() {
-  const scale = Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = Math.floor(canvas.clientWidth * scale);
-  canvas.height = Math.floor(canvas.clientHeight * scale);
-  context.setTransform(scale, 0, 0, scale, 0, 0);
-  const count = Math.ceil(canvas.clientWidth / 25);
-  columns = Array.from({ length: count }, () => Math.random() * -canvas.clientHeight / 22);
-}
-
-function drawMatrix() {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  context.fillStyle = 'rgba(4, 18, 35, 0.14)';
-  context.fillRect(0, 0, width, height);
-  context.font = '19px "IBM Plex Mono", monospace';
-  context.textBaseline = 'top';
-  const code = '01';
-  columns.forEach((drop, index) => {
-    const y = Math.floor(drop) * 22;
-    const x = index * 25 + 2;
-    const intensity = 0.35 + ((index * 19 + frame) % 45) / 100;
-    context.fillStyle = `rgba(89, 190, 255, ${intensity})`;
-    context.fillText(code[(index + frame) % 2], x, y);
-    columns[index] += 0.055 + (index % 6) * 0.01;
-    if (y > height && Math.random() > 0.97) columns[index] = -Math.random() * 22;
-  });
-  frame += 1;
-  if (!isPaused) animationFrame = requestAnimationFrame(drawMatrix);
-}
-
-function setMotionState(paused) {
-  isPaused = paused;
-  cancelAnimationFrame(animationFrame);
-  toggle.setAttribute('aria-pressed', String(paused));
-  motionLabel.textContent = paused ? 'Включить анимацию' : 'Пауза анимации';
-  motionIcon.textContent = paused ? '▶' : 'Ⅱ';
-  if (!paused) drawMatrix();
-}
-
-toggle.addEventListener('click', () => setMotionState(!isPaused));
-reduceMotion.addEventListener('change', ({ matches }) => setMotionState(matches));
-window.addEventListener('resize', () => {
-  cancelAnimationFrame(animationFrame);
-  fitCanvas();
-  if (!isPaused) drawMatrix();
-}, { passive: true });
-
-fitCanvas();
-context.fillStyle = '#061526';
-context.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-if (!isPaused) drawMatrix();
-else setMotionState(true);
+const scenarios=[
+{id:'email-phishing',name:'Фишинг в почте',description:'Письма от имени банка, сервиса или коллеги с опасной ссылкой либо вложением.',glyph:'✉',color:'#69c8ff',visual:'mail'},
+{id:'smishing',name:'Смишинг',description:'Срочные SMS и сообщения в мессенджерах: «посылка», «штраф» или «подтвердите вход».',glyph:'▣',color:'#9fa7ff',visual:'sms'},
+{id:'vishing',name:'Вишинг',description:'Звонки «из службы безопасности», где торопят назвать код или установить приложение.',glyph:'◖◗',color:'#55e4d3',visual:'call'},
+{id:'spear-phishing',name:'Целевой фишинг',description:'Персональная атака: злоумышленник изучает человека, команду или организацию.',glyph:'⌁',color:'#ffb15b',visual:'target'},
+{id:'whaling',name:'Уэйлинг',description:'Обман руководителей и тех, кто принимает важные финансовые решения.',glyph:'◒',color:'#ff7896',visual:'whale'},
+{id:'social-media-phishing',name:'Фишинг в соцсетях',description:'Фальшивые аккаунты, розыгрыши и личные сообщения со ссылками.',glyph:'@',color:'#c385ff',visual:'social'},
+{id:'quishing',name:'Квишинг',description:'QR-коды на афишах, чеках и в письмах, ведущие на поддельные страницы.',glyph:'▦',color:'#62dc8a',visual:'qr'},
+{id:'pharming',name:'Фарминг',description:'Незаметная подмена адреса или сайта, даже если вы ввели привычный домен.',glyph:'⌘',color:'#6ee2e8',visual:'dns'}];
+const grid=document.querySelector('.scenario-grid'),tpl=document.querySelector('#scenario-card-template');
+scenarios.forEach((s,i)=>{const f=tpl.content.cloneNode(true),a=f.querySelector('.scenario-card');a.dataset.simulationId=s.id;a.style.setProperty('--accent',s.color);f.querySelector('.card-index').textContent=String(i+1).padStart(2,'0');f.querySelector('.card-glyph').textContent=s.glyph;f.querySelector('h3').textContent=s.name;f.querySelector('.card-main p').textContent=s.description;f.querySelector('.card-visual').dataset.kind=s.visual;if(i<2){a.classList.add('scenario-card-active');a.tabIndex=0;a.setAttribute('role','button');a.setAttribute('aria-label','Открыть сценарий: '+s.name);}grid.append(f)});
+const mail=[
+{from:'Алексей Морозов',addr:'alex.morozov@mail.ru',sub:'Резюме: Frontend-разработчик',time:'09:12',real:true,body:'Здравствуйте, Ирина!\n\nОткликаюсь на вакансию Frontend-разработчика. Последние три года работаю с React и TypeScript, разрабатывал личный кабинет для финтех-сервиса. Уверенно использую HTML, CSS, REST API и Git. Буду рад обсудить задачи команды.\n\nС уважением, Алексей',file:'Алексей_Морозов_резюме.pdf'},
+{from:'Мария Ким',addr:'m.kim.dev@outlook.com',sub:'Отклик на вакансию Java-разработчика',time:'09:26',real:true,body:'Добрый день!\n\nЯ Java-разработчик с опытом 4 года. Работала со Spring Boot, PostgreSQL и Docker, участвовала в разработке высоконагруженного API. В команде ценю понятные процессы и код-ревью. Прикрепляю резюме и буду рада обратной связи.\n\nМария',file:'Мария_Ким_CV.pdf'},
+{from:'Денис Волков',addr:'denis.volkov.dev@gmail.com',sub:'Резюме Python-разработчика',time:'10:03',real:true,body:'Здравствуйте!\n\nПишу на Python пять лет, использую Django, FastAPI и Redis. Создавал внутренние сервисы аналитики и автоматизировал обработку данных. Есть опыт работы с Linux, PostgreSQL и CI/CD. Ищу команду, где смогу развивать надёжные backend-системы.\n\nДенис Волков',file:'Volkov_Denis_resume.pdf'},
+{from:'Ольга Соколова',addr:'olga.sokolova@proton.me',sub:'Кандидат на позицию QA-инженера',time:'10:41',real:true,body:'Ирина, добрый день!\n\nОткликаюсь на позицию QA-инженера. Три года тестирую веб-приложения: пишу тест-кейсы, проверяю API в Postman, работаю с SQL и Jira. Осваиваю автоматизацию на Playwright. Внимательна к деталям и умею обсуждать найденные проблемы с разработчиками.\n\nОльга',file:'CV_Olga_Sokolova.pdf'},
+{from:'Городские коммунальные услуги',addr:'billing@kommunal-pay.help',sub:'Не прошла оплата: восстановите доступ',time:'11:08',real:false,body:'Уважаемый клиент!\n\nПлатёж за коммунальные услуги не прошёл. Чтобы избежать начисления пени, срочно подтвердите оплату и повторно введите данные банковской карты.\n\nПерейдите по ссылке:',link:'Оплатить задолженность',tail:'\n\nСлужба расчётов'},
+{from:'Служба безопасности банка',addr:'security@bank-checking.support',sub:'Срочно: подозрительная операция по карте',time:'11:19',real:false,body:'Ирина, обнаружена подозрительная операция. Для блокировки перевода немедленно подтвердите личность: укажите номер карты, срок действия, код безопасности и данные паспорта.\n\nПодтвердить данные:',link:'Защитить счёт',tail:'\n\nБанк не должен просить передавать полный набор данных по ссылке.'},
+{from:'MIN • команда поддержки',addr:'help@min-messenger-login.net',sub:'Ваш аккаунт MIN будет отключён',time:'11:34',real:false,body:'Здравствуйте! Мы заметили нарушение правил и отключим ваш аккаунт через 30 минут. Чтобы сохранить переписки, срочно подтвердите аккаунт и введите логин и пароль.\n\nВойти и подтвердить:',link:'Подтвердить аккаунт MIN',tail:'\n\nНе вводите настоящий пароль.'}];
+const quiz=[
+['Как безопаснее поступить с резюме во вложении?',['Открыть сразу','Проверить отправителя и формат файла','Переслать файл коллеге'],1],
+['Что может подсказать, что отклик настоящий?',['Навыки подходят вакансии','Требуют ответить за минуту','Тема «СРОЧНО»'],0],
+['Как безопаснее проверить неожиданный файл?',['Открыть на телефоне','Уточнить у отправителя другим способом','Скачать и включить макросы'],1],
+['Как поступить с подозрительным вложением?',['Проверить отправителя и не включать активное содержимое','Сразу скачать архив','Сообщить пароль'],0],
+['Что настораживает в письме об оплате?',['Обычный счёт','Просьба срочно ввести карту по ссылке','Название услуги'],1],
+['Как проверить коммунальный платёж?',['Открыть ссылку из письма','Зайти на официальный сайт самостоятельно','Ввести карту на похожем сайте'],1],
+['Почему просьба банка передать данные опасна?',['Банк не должен просить данные карты и паспорта по ссылке','Банки не присылают уведомлений','Любое письмо от банка — обман'],0],
+['Что делать, если письмо от банка торопит?',['Связаться с банком по официальному номеру','Нажать ссылку','Ответить данными паспорта'],0],
+['Почему письмо MIN может быть фишингом?',['Есть логотип','Угрожают отключением и просят пароль по ссылке','Пришло утром'],1],
+['Как безопасно проверить уведомление MIN?',['Открыть приложение самостоятельно','Ввести пароль по ссылке','Переслать пароль поддержке'],0]];
+const delayQuiz=[
+['Что полезно проверить в адресе отправителя?',['Совпадает ли домен с официальным адресом организации','Есть ли в адресе слово support','Сколько букв в имени'],0],
+['Как относиться к просьбе включить макросы во вложении?',['Выполнить просьбу','Не включать и уточнить у отправителя','Переслать файл друзьям'],1],
+['Почему стоит насторожиться, если требуют оплатить немедленно?',['Давление не даёт спокойно проверить информацию','Срочные платежи всегда настоящие','Это подтверждает личность отправителя'],0],
+['Нужно ли открывать вложение, чтобы понять, кто его прислал?',['Да, вложение покажет адрес','Нет, сначала проверьте отправителя и контекст','Да, если файл в PDF'],1],
+['Где безопаснее проверить коммунальную задолженность?',['В официальном приложении или на сайте поставщика','По ссылке в письме','На странице, похожей на сайт поставщика'],0],
+['Какие данные нельзя вводить на подозрительной странице?',['Данные карты и паспорта','Только имя','Ничего страшного, если страница знакомая'],0],
+['Как поступить с письмом об отключении аккаунта?',['Открыть MIN отдельно и проверить уведомления','Сразу ввести пароль по ссылке','Ответить отправителю паролем'],0]];
+let score=0,selected=-1,viewed=new Set(),marked=new Map(),questions=[],qi=0,timers=[],askedMail=new Set(),askedDelay=new Set(),askedLink=new Set(),player='';
+const dlg=document.createElement('dialog');dlg.className='mail-game';dlg.setAttribute('aria-labelledby','game-title');dlg.innerHTML=`<div class="mail-shell"><aside class="mail-sidebar"><button class="mail-close" aria-label="Закрыть">×</button><div class="mail-brand"><span>✉</span> Простопочта</div><div class="mail-account"><i>И</i><b>Ирина<small>irina.hr@company.ru</small></b></div><nav><button class="active">▣　Входящие <b>7</b></button><button disabled>◷　Отложенные</button><button disabled>↗　Отправленные</button><button disabled>▤　Черновики</button><button disabled>⚑　Спам</button></nav><small class="mail-note">Учебная симуляция</small></aside><main class="mail-center"><header><div><small>ВХОДЯЩИЕ</small><h1 id="game-title">Почта Ирины</h1></div><span class="progress"></span><button class="mail-close-top">Закрыть ×</button></header><div class="mail-columns"><section class="mail-list" aria-label="Список писем"></section><article class="mail-reader"><div class="empty">✉<b>Выберите письмо</b><small>Откройте письмо, чтобы прочитать его</small></div></article></div></main><aside class="mail-quiz"><div class="quiz-heading"><small>МИНИ-ТРЕНАЖЁР</small><b>Проверка внимательности</b><p>Читайте письма, ищите признаки обмана и отвечайте на вопросы.</p></div><div class="score-box">ВАШ СЧЁТ <b class="score">0</b></div><div class="quiz-content"><div class="empty">◎<b>Вопрос появится здесь</b><small>Выберите письмо во входящих</small></div></div><footer>За верный ответ: <b>+1</b><br>За верную отметку письма: <b>+10</b></footer></aside></div><section class="game-overlay intro-overlay"><div class="game-card"><span class="game-kicker">СИМУЛЯЦИЯ · 01</span><h2>Почта Ирины</h2><p>Ирина, 24 года, работает HR в IT-компании. Утром в её почте появились семь новых писем: резюме кандидатов, уведомление об оплате и срочные сообщения от сервисов.</p><p>Помоги Ирине найти фишинг. Открой каждое письмо, отметь подозрительные и отвечай на вопросы о безопасности.</p><label for="player-name">Твой никнейм</label><input id="player-name" maxlength="20" autocomplete="nickname" placeholder="Например, Alex" required><button class="game-primary start-game" type="button">Начать проверку</button></div></section><section class="game-overlay result-overlay" hidden><div class="game-card result-card"><span class="game-kicker">ТРЕНИРОВКА ЗАВЕРШЕНА</span><h2 class="result-title">Отличная работа!</h2><p class="result-name"></p><div class="result-score"><b class="final-score">0</b><span>баллов</span></div><p>Все письма просмотрены и вопросы отвечены.</p><button class="game-primary result-close" type="button">Вернуться к почте</button></div></section>`;document.body.append(dlg);
+const list=dlg.querySelector('.mail-list'),reader=dlg.querySelector('.mail-reader'),qc=dlg.querySelector('.quiz-content');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderList(){list.innerHTML=mail.map((m,i)=>`<button class="mail-row ${selected===i?'selected':''}" data-i="${i}"><i>${esc(m.from[0])}</i><span><b>${esc(m.from)}</b><time>${m.time}</time><strong>${esc(m.sub)}</strong><small>${esc(m.body.replace(/\n/g,' ').slice(0,55))}…</small></span>${marked.has(i)?`<em>${marked.get(i)?'!':'✓'}</em>`:''}</button>`).join('');list.querySelectorAll('.mail-row').forEach(b=>b.onclick=()=>openMail(+b.dataset.i));}
+function renderMail(i){const m=mail[i];reader.innerHTML=`<div class="reader-meta"><span>СООБЩЕНИЕ ${i+1} / 07</span><time>${m.time}</time></div><h2>${esc(m.sub)}</h2><div class="sender"><i>${esc(m.from[0])}</i><span><b>${esc(m.from)}</b><small>кому: мне</small></span><small class="sender-address">${esc(m.addr)}</small></div><div class="message">${esc(m.body).replace(/\n/g,'<br>')}${m.link?`<button class="fake-link" ${askedLink.has(i)?'disabled':''}>${askedLink.has(i)?'Ссылка заблокирована · учебная симуляция':esc(m.link)+' ↗'}</button>${esc(m.tail).replace(/\n/g,'<br>')}`:''}</div>${m.file?`<div class="attachment"><b>PDF</b>${esc(m.file)}<small>Резюме · учебный файл</small></div>`:''}<section class="classify"><div><b>Это письмо фишинговое?</b><small>Выберите ответ, чтобы отметить письмо</small></div><button data-a="true" ${marked.has(i)?'disabled':''}>Да</button><button data-a="false" ${marked.has(i)?'disabled':''}>Нет</button>${marked.has(i)?`<p>${marked.get(i)===!m.real?'Верно!': 'Ответ записан.'} ${marked.get(i)===!m.real?(m.real?'Это обычный отклик на вакансию.':'В письме есть признаки фишинга.') :''}</p>`:''}</section>`;
+reader.querySelectorAll('.classify button').forEach(b=>b.onclick=()=>mark(i,b.dataset.a==='true'));
+const link=reader.querySelector('.fake-link');if(link)link.onclick=()=>{if(askedLink.has(i))return;askedLink.add(i);push(['Куда безопаснее перейти, чтобы проверить сообщение?',['По кнопке в письме','На официальный сайт, набрав адрес самостоятельно','По любой ссылке из поиска'],1]);link.textContent='Ссылка заблокирована · учебная симуляция';link.disabled=true;};}
+function openMail(i){selected=i;viewed.add(i);renderList();renderMail(i);if(!askedMail.has(i)){askedMail.add(i);push(quiz[i]);}if(!askedDelay.has(i)){askedDelay.add(i);timers.push(setTimeout(()=>push(delayQuiz[i]),5000));}progress();}
+function push(q){questions.push(q);renderQuiz();}
+function renderQuiz(){if(qi>=questions.length){qc.innerHTML='<div class="empty">◎<b>Вопрос появится здесь</b><small>Откройте следующее письмо</small></div>';return;}const q=questions[qi];qc.innerHTML=`<small class="qcount">ВОПРОС ${qi+1} ИЗ ${questions.length}</small><h3>${esc(q[0])}</h3><div class="options">${q[1].map((x,i)=>`<button data-n="${i}"><i>${String.fromCharCode(65+i)}</i>${esc(x)}</button>`).join('')}</div>`;qc.querySelectorAll('.options button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.n===q[2];if(ok)score++;dlg.querySelector('.score').textContent=score;qc.querySelectorAll('.options button').forEach((x,i)=>{x.disabled=true;if(i===q[2])x.classList.add('correct');else if(i===+b.dataset.n)x.classList.add('wrong');});setTimeout(()=>{qi++;renderQuiz();progress();},650);});}
+function mark(i,answer){if(marked.has(i))return;marked.set(i,answer);if(answer===!mail[i].real)score+=10;dlg.querySelector('.score').textContent=score;renderMail(i);renderList();progress();}
+function progress(){dlg.querySelector('.progress').textContent=`Просмотрено ${viewed.size} из 7 · отмечено ${marked.size} из 7`;if(viewed.size===7&&marked.size===7&&qi>=questions.length&&questions.length&&!dlg.querySelector('.result-overlay:not([hidden])')){dlg.querySelector('.final-score').textContent=score;dlg.querySelector('.result-name').textContent=player?`Результат игрока ${player}`:'';dlg.querySelector('.result-overlay').hidden=false;}}
+function reset(){score=0;selected=-1;viewed=new Set();marked=new Map();questions=[];qi=0;askedMail=new Set();askedDelay=new Set();askedLink=new Set();timers.forEach(clearTimeout);timers=[];dlg.querySelector('.score').textContent='0';dlg.querySelector('.result-overlay').hidden=true;renderList();reader.innerHTML='<div class="empty">✉<b>Выберите письмо</b><small>Откройте письмо, чтобы прочитать его</small></div>';qc.innerHTML='<div class="empty">◎<b>Вопрос появится здесь</b><small>Выберите письмо во входящих</small></div>';progress();}
+const intro=dlg.querySelector('.intro-overlay'),nameInput=dlg.querySelector('#player-name');dlg.querySelector('.start-game').onclick=()=>{player=nameInput.value.trim();if(!player){nameInput.focus();nameInput.reportValidity();return;}intro.hidden=true;};nameInput.addEventListener('keydown',e=>{if(e.key==='Enter')dlg.querySelector('.start-game').click();});dlg.querySelector('.result-close').onclick=()=>{dlg.querySelector('.result-overlay').hidden=true;};
+function close(){timers.forEach(clearTimeout);timers=[];dlg.close();}dlg.querySelectorAll('.mail-close,.mail-close-top').forEach(b=>b.onclick=close);dlg.addEventListener('click',e=>{if(e.target===dlg)close();});renderList();document.querySelectorAll('.scenario-card[data-simulation-id="email-phishing"]').forEach(c=>{c.onclick=()=>{reset();intro.hidden=false;dlg.showModal();};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}}});
+const canvas=document.querySelector('.matrix-canvas');if(canvas){const ctx=canvas.getContext('2d',{alpha:false}),toggle=document.querySelector('.motion-toggle'),label=document.querySelector('.motion-label'),icon=document.querySelector('.motion-icon'),reduce=matchMedia('(prefers-reduced-motion: reduce)');let paused=reduce.matches,raf,cols=[],frame=0;function fit(){const s=Math.min(devicePixelRatio||1,1.5);canvas.width=canvas.clientWidth*s;canvas.height=canvas.clientHeight*s;ctx.setTransform(s,0,0,s,0,0);cols=Array.from({length:Math.ceil(canvas.clientWidth/25)},()=>Math.random()*-canvas.clientHeight/22)}function draw(){ctx.fillStyle='rgba(4,18,35,.14)';ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);ctx.font='19px monospace';cols.forEach((y,i)=>{ctx.fillStyle=`rgba(89,190,255,${.35+((i*19+frame)%45)/100})`;ctx.fillText('01'[(i+frame)%2],i*25+2,Math.floor(y)*22);cols[i]+=.07;if(y*22>canvas.clientHeight&&Math.random()>.97)cols[i]=-1;});frame++;if(!paused)raf=requestAnimationFrame(draw)}function set(p){paused=p;cancelAnimationFrame(raf);toggle.setAttribute('aria-pressed',String(p));label.textContent=p?'Включить анимацию':'Пауза анимации';icon.textContent=p?'▶':'Ⅱ';if(!p)draw()}toggle.onclick=()=>set(!paused);reduce.addEventListener('change',e=>set(e.matches));addEventListener('resize',()=>{cancelAnimationFrame(raf);fit();if(!paused)draw()},{passive:true});fit();if(!paused)draw();else set(true)}
